@@ -174,3 +174,33 @@ void draw_circle_filled(Canvas* c, int cx, int cy, float r, Color col) {
         }
     }
 }
+
+void draw_rect_outline(Canvas* c, int x, int y, int w, int h, int thickness, Color col) {
+    if (!c || w <= 0 || h <= 0 || thickness <= 0) return;
+
+    // 为了让边框看起来是对称的，我们将线条分布在边缘两侧
+    // 但在像素绘图中，简单的做法是分四次绘制加粗的直线
+    
+    // 1. 顶边 (Top)
+    // 从 (x, y) 到 (x + w, y)，高度覆盖 thickness
+    for (int i = 0; i < thickness; i++) {
+        draw_line(c, x, y + i, x + w, y + i, col);
+    }
+
+    // 2. 底边 (Bottom)
+    for (int i = 0; i < thickness; i++) {
+        draw_line(c, x, y + h - i, x + w, y + h - i, col);
+    }
+
+    // 3. 左边 (Left)
+    // 注意：为了防止拐角重复绘制导致的 Alpha 叠加过深，
+    // 纵向线段可以缩短一点，或者直接覆盖（如果 col.a == 255 则无所谓）
+    for (int i = 0; i < thickness; i++) {
+        draw_line(c, x + i, y, x + i, y + h, col);
+    }
+
+    // 4. 右边 (Right)
+    for (int i = 0; i < thickness; i++) {
+        draw_line(c, x + w - i, y, x + w - i, y + h, col);
+    }
+}

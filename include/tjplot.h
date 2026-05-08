@@ -61,4 +61,13 @@ void draw_circle_outline(Canvas* c, int cx, int cy, float r, float thickness, Co
  */
 void draw_circle_filled(Canvas* c, int cx, int cy, float r, Color col);
 
+/**
+ * 绘制矩形边框
+ * @param x, y 矩形左上角坐标
+ * @param w, h 宽度和高度
+ * @param thickness 线条粗细
+ * @param col 颜色
+ */
+void draw_rect_outline(Canvas* c, int x, int y, int w, int h, int thickness, Color col);
+
 #endif
