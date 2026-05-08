@@ -204,3 +204,24 @@ void draw_rect_outline(Canvas* c, int x, int y, int w, int h, int thickness, Col
         draw_line(c, x + w - i, y, x + w - i, y + h, col);
     }
 }
+
+void plot_line(Canvas* c, Viewport* v, float* data_x, float* data_y, int count, Color col) {
+    if (!c || !v || !data_x || !data_y || count < 2) return;
+
+    for (int i = 0; i < count - 1; i++) {
+        int x1, y1, x2, y2;
+
+        // 1. 将数据点 A 转换为屏幕坐标
+        transform_point(v, data_x[i], data_y[i], &x1, &y1);
+
+        // 2. 将数据点 B 转换为屏幕坐标
+        transform_point(v, data_x[i+1], data_y[i+1], &x2, &y2);
+
+        // 3. 绘制线段
+        // 注意：这里的 draw_line 是我们在基础绘图层实现的（带边界裁剪和抗锯齿）
+        draw_line(c, x1, y1, x2, y2, col);
+
+        // 4. 工业级加粗技巧（可选）：
+        // 如果需要加粗，可以在 y+1 或 x+1 的位置重画一次，或者实现带宽度的线段算法
+    }
+}

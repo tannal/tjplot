@@ -41,6 +41,15 @@ void canvas_save(Canvas* c, const char* filename);
 // 基础绘图接口 (支持 alpha：0.0f - 1.0f)
 void put_pixel(Canvas* c, int x, int y, Color color, float alpha);
 void draw_line(Canvas* c, int x0, int y0, int x1, int y1, Color color);
+/**
+ * 绘制基础折线图
+ * @param data_x X轴数据数组
+ * @param data_y Y轴数据数组
+ * @param count 数据点数量
+ * @param col 线条颜色
+ */
+void plot_line(Canvas* c, Viewport* v, float* data_x, float* data_y, int count, Color col);
+
 void draw_rect_filled(Canvas* c, int x, int y, int w, int h, Color color);
 
 // 字体支持
