@@ -3,11 +3,25 @@
 
 #include "tjplot.h"
 
-// 柱状图
-void plot_histogram(Canvas* c, float* data, int count, Color color);
+// 直方图配置
+typedef struct {
+    Color bar_color;
+    float bar_width_ratio; // 0.0 ~ 1.0，控制柱子间距
+    int show_value_label;  // 是否在柱子上显示数值
+} BarConfig;
 
-// 复杂雷达图
-void plot_radar_detailed(Canvas* c, float* data, int count, Color color);
+// 雷达图配置
+typedef struct {
+    Color line_color;
+    Color fill_color;
+    int levels;           // 背景网格圈数
+    float label_margin;   // 标签距离中心的偏移
+} RadarConfig;
+
+// 接口声明
+void plot_histogram(Canvas* c, Font* f, Viewport* v, float* data, int count, BarConfig config);
+
+void plot_radar(Canvas* c, Font* f, Viewport* v, float* data, const char** labels, int count, RadarConfig config);
 
 // 平滑曲线图
 void plot_smooth_curve(Canvas* c, float* data, int count, Color color);

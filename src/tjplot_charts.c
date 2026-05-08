@@ -1,25 +1,8 @@
 #include <math.h>
 
-
-
 #include "tjplot_charts.h"
 
-
 #define PI 3.1415926535f
-
-// 1. 直方图
-void plot_histogram(Canvas* c, float* data, int count, Color color) {
-    int margin = 60;
-    int plot_w = c->width - 2 * margin;
-    int plot_h = c->height - 2 * margin;
-    int bar_w = plot_w / count;
-
-    for (int i = 0; i < count; i++) {
-        int bar_h = (int)(data[i] * plot_h);
-        draw_rect_filled(c, margin + i * bar_w + 5, c->height - margin - bar_h, 
-                         bar_w - 10, bar_h, color);
-    }
-}
 
 // 2. 复杂雷达图 (带网格)
 void plot_radar_detailed(Canvas* c, float* data, int count, Color color) {
