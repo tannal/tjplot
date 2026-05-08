@@ -37,3 +37,13 @@ static ColorStop jet_stops[] = {
     {1.00f, {255, 0, 0, 255}}    // 红色
 };
 ColorMap CMAP_JET = {jet_stops, 5};
+
+static ColorStop viridis_stops[] = {
+    {0.00f, {68, 1, 84, 255}},   // 深紫色
+    {0.25f, {59, 81, 139, 255}},  // 蓝色
+    {0.50f, {33, 144, 141, 255}}, // 青绿色
+    {0.75f, {93, 201, 98, 255}},  // 浅绿色
+    {1.00f, {253, 231, 37, 255}}  // 黄色
+};
+
+ColorMap CMAP_VIRIDIS = {viridis_stops, 5};
