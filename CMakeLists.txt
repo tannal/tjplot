@@ -19,7 +19,7 @@ target_include_directories(tjplot_lib PUBLIC
     third_party/stb
 )
 
-add_definitions(-DFONT_PATH="${CMAKE_SOURCE_DIR}/assets/CascadiaCode.ttf")
+add_definitions(-DFONT_PATH="${CMAKE_SOURCE_DIR}/assets/simhei.ttf")
 
 # 4. 链接数学库 (跨平台处理)
 if(NOT MSVC AND NOT WIN32)

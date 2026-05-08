@@ -81,7 +81,28 @@ void font_free(Font* f) {
     }
 }
 
+// 工业级 UTF-8 解码器
+static const char* utf8_to_codepoint(const char* s, uint32_t* codepoint) {
+    unsigned char c = (unsigned char)*s;
+    if (c < 0x80) {
+        *codepoint = c;
+        return s + 1;
+    } else if ((c & 0xE0) == 0xC0) {
+        *codepoint = ((c & 0x1F) << 6) | (s[1] & 0x3F);
+        return s + 2;
+    } else if ((c & 0xF0) == 0xE0) {
+        *codepoint = ((c & 0x0F) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F);
+        return s + 3;
+    } else if ((c & 0xF8) == 0xF0) {
+        *codepoint = ((c & 0x07) << 18) | ((s[1] & 0x3F) << 12) | ((s[2] & 0x3F) << 6) | (s[3] & 0x3F);
+        return s + 4;
+    }
+    *codepoint = 0;
+    return s + 1;
+}
+
 void draw_text(Canvas* c, Font* f, float x, float y, const char* text, float size, Color color) {
+    if (!f || !text) return;
     stbtt_fontinfo* info = (stbtt_fontinfo*)f->info;
     float scale = stbtt_ScaleForPixelHeight(info, size);
     
@@ -89,33 +110,42 @@ void draw_text(Canvas* c, Font* f, float x, float y, const char* text, float siz
     stbtt_GetFontVMetrics(info, &ascent, &descent, &lineGap);
     float baseline = y + ascent * scale;
 
-    while (*text) {
+    const char* p = text;
+    while (*p) {
+        uint32_t codepoint;
+        p = utf8_to_codepoint(p, &codepoint); // 关键：解码 UTF-8
+
         int advance, lsb;
-        int x0, y0, x1, y1;
-        int code = (unsigned char)*text; // 简单处理，工业级需处理 UTF-8 解码
-        
-        stbtt_GetCodepointHMetrics(info, code, &advance, &lsb);
-        stbtt_GetCodepointBitmapBox(info, code, scale, scale, &x0, &y0, &x1, &y1);
+        stbtt_GetCodepointHMetrics(info, codepoint, &advance, &lsb);
 
         int out_w, out_h, out_xoff, out_yoff;
-        unsigned char* bitmap = stbtt_GetCodepointBitmap(info, 0, scale, code, &out_w, &out_h, &out_xoff, &out_yoff);
+        unsigned char* bitmap = stbtt_GetCodepointBitmap(info, 0, scale, codepoint, &out_w, &out_h, &out_xoff, &out_yoff);
 
-        for (int j = 0; j < out_h; j++) {
-            for (int i = 0; i < out_w; i++) {
-                float alpha = bitmap[j * out_w + i] / 255.0f;
-                if (alpha > 0) {
-                    int px = x + out_xoff + i;
-                    int py = baseline + out_yoff + j;
-                    // 使用之前定义的 put_pixel 逻辑
+        if (bitmap) {
+            for (int j = 0; j < out_h; j++) {
+                for (int i = 0; i < out_w; i++) {
+                    int px = (int)x + out_xoff + i;
+                    int py = (int)baseline + out_yoff + j;
+                    
                     if (px >= 0 && px < c->width && py >= 0 && py < c->height) {
-                        c->pixels[py * c->width + px] = color; // 简化：直接覆盖
+                        float intensity = bitmap[j * out_w + i] / 255.0f;
+                        // 工业级：使用之前定义的 put_pixel 进行 Alpha 混合，实现抗锯齿
+                        put_pixel(c, px, py, color, intensity);
                     }
                 }
             }
+            stbtt_FreeBitmap(bitmap, NULL);
         }
-        stbtt_FreeBitmap(bitmap, NULL);
-        x += advance * scale;
-        text++;
+        
+        // 处理字距 (Kerning) - 进阶工业级需求
+        if (*p) {
+            uint32_t next_cp;
+            utf8_to_codepoint(p, &next_cp);
+            int kern = stbtt_GetCodepointKernAdvance(info, codepoint, next_cp);
+            x += (advance + kern) * scale;
+        } else {
+            x += advance * scale;
+        }
     }
 }
 
