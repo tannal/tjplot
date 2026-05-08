@@ -51,6 +51,14 @@ void draw_text(Canvas* c, Font* f, float x, float y, const char* text, float siz
 // 坐标轴支持
 void draw_axis(Canvas* c, Font* f, const char* x_label, const char* y_label);
 
+void draw_circle_outline(Canvas* c, int cx, int cy, float r, float thickness, Color col);
 
+/**
+ * 绘制实心圆（带抗锯齿）
+ * @param cx, cy 圆心坐标
+ * @param r 半径
+ * @param col 颜色
+ */
+void draw_circle_filled(Canvas* c, int cx, int cy, float r, Color col);
 
 #endif

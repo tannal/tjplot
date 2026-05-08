@@ -3,47 +3,6 @@
 #include <stdlib.h>
 #include <math.h>
 
-/**
- * 绘制带抗锯齿效果的圆环
- * 修复：确保参数与头文件声明一致
- */
-void draw_circle_outline(Canvas* c, int cx, int cy, float r, float thickness, Color col) {
-    int min_x = cx - (int)(r + thickness);
-    int max_x = cx + (int)(r + thickness);
-    int min_y = cy - (int)(r + thickness);
-    int max_y = cy + (int)(r + thickness);
-
-    if (min_x < 0) min_x = 0;
-    if (max_x >= c->width) max_x = c->width - 1;
-    if (min_y < 0) min_y = 0;
-    if (max_y >= c->height) max_y = c->height - 1;
-
-    float inner_r2 = (r - thickness / 2.0f) * (r - thickness / 2.0f);
-    float outer_r2 = (r + thickness / 2.0f) * (r + thickness / 2.0f);
-
-    for (int y = min_y; y <= max_y; y++) {
-        for (int x = min_x; x <= max_x; x++) {
-            float dx = (float)(x - cx);
-            float dy = (float)(y - cy);
-            float dist2 = dx * dx + dy * dy;
-
-            if (dist2 <= outer_r2 && dist2 >= inner_r2) {
-                float dist = sqrtf(dist2);
-                float diff = fabsf(dist - r);
-                float edge_alpha = 1.0f;
-                
-                // 边缘 1 像素内进行平滑淡出
-                if (diff > (thickness / 2.0f - 1.0f)) {
-                    edge_alpha = 1.0f - (diff - (thickness / 2.0f - 1.0f));
-                }
-                
-                if (edge_alpha > 0) {
-                    put_pixel(c, x, y, col, (col.a / 255.0f) * edge_alpha);
-                }
-            }
-        }
-    }
-}
 
 // 辅助函数：qsort 升序比较
 static int compare_floats(const void* a, const void* b) {

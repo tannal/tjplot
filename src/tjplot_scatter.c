@@ -7,18 +7,6 @@ static void get_px_internal(Viewport* v, float x_val, float y_val, int* px, int*
     *py = v->screen_y + v->screen_h - (int)((y_val - v->y_min) / (v->y_max - v->y_min) * v->screen_h);
 }
 
-// 辅助函数：绘制填充圆（像素级，支持Alpha混合）
-static void draw_circle_filled(Canvas* c, int cx, int cy, float r, Color col) {
-    int r_int = (int)ceil(r);
-    for (int y = -r_int; y <= r_int; y++) {
-        for (int x = -r_int; x <= r_int; x++) {
-            if (x*x + y*y <= r*r) {
-                put_pixel(c, cx + x, cy + y, col, col.a / 255.0f);
-            }
-        }
-    }
-}
-
 // 辅助函数：绘制填充三角形（等边，像素级）
 static void draw_triangle_filled(Canvas* c, int cx, int cy, float s, Color col) {
     float h = s * sinf(3.14159f / 3.0f);
