@@ -1,5 +1,9 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
+
+#define STB_TRUETYPE_IMPLEMENTATION
+#include "stb_truetype.h"
+
 #include "tjplot.h"
 #include <math.h>
 #include <stdlib.h>
@@ -42,6 +46,97 @@ void put_pixel(Canvas* c, int x, int y, Color color, float alpha) {
         target->g = (uint8_t)(color.g * normalized_alpha + target->g * (1.0f - normalized_alpha));
         target->b = (uint8_t)(color.b * normalized_alpha + target->b * (1.0f - normalized_alpha));
         target->a = 255; // 保持背景不透明
+    }
+}
+
+// --- 字体引擎实现 ---
+
+Font* font_load(const char* path) {
+    FILE* fp = fopen(path, "rb");
+    if (!fp) return NULL;
+    fseek(fp, 0, SEEK_END);
+    long size = ftell(fp);
+    fseek(fp, 0, SEEK_SET);
+
+    Font* f = malloc(sizeof(Font));
+    f->ttf_buffer = malloc(size);
+    fread(f->ttf_buffer, 1, size, fp);
+    fclose(fp);
+
+    f->info = malloc(sizeof(stbtt_fontinfo));
+    if (!stbtt_InitFont((stbtt_fontinfo*)f->info, f->ttf_buffer, 0)) {
+        free(f->ttf_buffer);
+        free(f->info);
+        free(f);
+        return NULL;
+    }
+    return f;
+}
+
+void font_free(Font* f) {
+    if (f) {
+        if (f->ttf_buffer) free(f->ttf_buffer);
+        if (f->info) free(f->info);
+        free(f);
+    }
+}
+
+void draw_text(Canvas* c, Font* f, float x, float y, const char* text, float size, Color color) {
+    stbtt_fontinfo* info = (stbtt_fontinfo*)f->info;
+    float scale = stbtt_ScaleForPixelHeight(info, size);
+    
+    int ascent, descent, lineGap;
+    stbtt_GetFontVMetrics(info, &ascent, &descent, &lineGap);
+    float baseline = y + ascent * scale;
+
+    while (*text) {
+        int advance, lsb;
+        int x0, y0, x1, y1;
+        int code = (unsigned char)*text; // 简单处理，工业级需处理 UTF-8 解码
+        
+        stbtt_GetCodepointHMetrics(info, code, &advance, &lsb);
+        stbtt_GetCodepointBitmapBox(info, code, scale, scale, &x0, &y0, &x1, &y1);
+
+        int out_w, out_h, out_xoff, out_yoff;
+        unsigned char* bitmap = stbtt_GetCodepointBitmap(info, 0, scale, code, &out_w, &out_h, &out_xoff, &out_yoff);
+
+        for (int j = 0; j < out_h; j++) {
+            for (int i = 0; i < out_w; i++) {
+                float alpha = bitmap[j * out_w + i] / 255.0f;
+                if (alpha > 0) {
+                    int px = x + out_xoff + i;
+                    int py = baseline + out_yoff + j;
+                    // 使用之前定义的 put_pixel 逻辑
+                    if (px >= 0 && px < c->width && py >= 0 && py < c->height) {
+                        c->pixels[py * c->width + px] = color; // 简化：直接覆盖
+                    }
+                }
+            }
+        }
+        stbtt_FreeBitmap(bitmap, NULL);
+        x += advance * scale;
+        text++;
+    }
+}
+
+// --- 坐标轴实现 ---
+
+void draw_axis(Canvas* c, Font* f, const char* x_label, const char* y_label) {
+    int m = 80; // Margin
+    Color black = {0, 0, 0, 255};
+    
+    // 绘制坐标轴线
+    draw_line(c, m, c->height - m, c->width - m, c->height - m, black); // X轴
+    draw_line(c, m, m, m, c->height - m, black);                       // Y轴
+
+    // 绘制箭头
+    draw_line(c, c->width - m, c->height - m, c->width - m - 10, c->height - m - 5, black);
+    draw_line(c, m, m, m - 5, m + 10, black);
+
+    // 绘制标签
+    if (f) {
+        draw_text(c, f, c->width / 2, c->height - 30, x_label, 20, black);
+        draw_text(c, f, 10, m - 20, y_label, 20, black);
     }
 }
 
