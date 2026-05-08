@@ -8,17 +8,11 @@ typedef struct {
     Color line_color;     // 线条颜色
     float thickness;      // 线条粗细
     int show_labels;      // 是否显示线条上的数值标签
+    int label_spacing;    // 标注密度（每隔多少个网格画一个）
+    Color text_color;     // 文字颜色
 } ContourConfig;
 
-/**
- * 绘制等高线图
- * @param grid_matrix 2D 数据网格（扁平化的一维数组）
- * @param rows 网格行数
- * @param cols 网格列数
- * @param levels 预设的等高线数值数组
- * @param level_count 等高线的数量
- */
-void plot_contour(Canvas* c, Viewport* v, float* grid_matrix, int rows, int cols, 
+void plot_contour(Canvas* c, Viewport* v, Font* f, float* grid, int rows, int cols, 
                   float* levels, int level_count, ContourConfig config);
 
 #endif

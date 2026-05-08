@@ -7,7 +7,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
 int main() {
     // 1. 初始化画布 (1080p 比例)
     Canvas *cv = canvas_create(1200, 900);
@@ -52,9 +51,12 @@ int main() {
     // C. 叠加等高线
     // 设定 8 个等高线级别
     float levels[] = {-4.0f, -2.0f, -0.5f, 0.0f, 0.5f, 2.0f, 4.0f, 6.0f};
-    ContourConfig c_cfg = {.line_color = {30, 30, 30, 180}, // 半透明深色线条
-                           .thickness = 1.0f};
-    plot_contour(cv, &v, data, rows, cols, levels, 8, c_cfg);
+    ContourConfig c_cfg = {.line_color = {50, 50, 50, 200},
+                           .thickness = 1.0f,
+                           .show_labels = 1,    // 开启标注
+                           .label_spacing = 15, // 密度控制
+                           .text_color = {30, 30, 30, 255}};
+    plot_contour(cv, &v, f, data, rows, cols, levels, 8, c_cfg);
 
     // D. 绘制颜色条
     // 这里需要知道数据的真实极值，通常在生成数据时统计
