@@ -1,5 +1,5 @@
-#ifndef TJPLOT_pie_H
-#define TJPLOT_pie_H
+#ifndef TJPLOT_PIE_H
+#define TJPLOT_PIE_H
 
 #include "tjplot.h"
 
