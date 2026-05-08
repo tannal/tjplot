@@ -79,3 +79,50 @@ void plot_smooth_curve(Canvas* c, float* data, int count, Color color) {
         }
     }
 }
+
+// 内部辅助函数：坐标转换
+static void get_px(Viewport* v, float x_val, float y_val, int* px, int* py) {
+    *px = v->screen_x + (int)((x_val - v->x_min) / (v->x_max - v->x_min) * v->screen_w);
+    *py = v->screen_y + v->screen_h - (int)((y_val - v->y_min) / (v->y_max - v->y_min) * v->screen_h);
+}
+
+void plot_area_chart(Canvas* c, Viewport* v, float* data_y, int count, 
+                    Color line_color, Color fill_color) {
+    if (count < 2) return;
+
+    int prev_px, prev_py;
+    get_px(v, 0, data_y[0], &prev_px, &prev_py);
+
+    // 遍历数据点
+    for (int i = 1; i < count; i++) {
+        int curr_px, curr_py;
+        // 假设 X 轴是均匀分布的索引
+        get_px(v, (float)i, data_y[i], &curr_px, &curr_py);
+
+        // --- 1. 绘制阴影填充 (垂直扫描线算法) ---
+        // 我们填充从当前线段下方到 Viewport 底部的区域
+        int x_start = (prev_px < 0) ? 0 : prev_px;
+        int x_end = (curr_px >= c->width) ? c->width - 1 : curr_px;
+
+        for (int x = x_start; x <= x_end; x++) {
+            // 线性插值计算当前 x 对应的线段 y 值
+            float t = (float)(x - prev_px) / (curr_px - prev_px);
+            int y_line = prev_py + (int)(t * (curr_py - prev_py));
+            
+            // Viewport 的底部 Y 坐标 (数据空间的 y_min 对应的像素)
+            int y_bottom = v->screen_y + v->screen_h;
+
+            // 垂直填充一列
+            for (int y = y_line; y <= y_bottom; y++) {
+                // 工业级：使用 alpha 混合让阴影看起来更高级
+                put_pixel(c, x, y, fill_color, (fill_color.a / 255.0f));
+            }
+        }
+
+        // --- 2. 绘制顶部的折线 (盖在阴影上面) ---
+        draw_line(c, prev_px, prev_py, curr_px, curr_py, line_color);
+
+        prev_px = curr_px;
+        prev_py = curr_py;
+    }
+}
