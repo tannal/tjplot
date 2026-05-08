@@ -13,7 +13,9 @@ endif()
 
 # 3. 核心库 (tjplot_lib)
 # 移除了 src/main.c，只保留核心逻辑实现
-add_library(tjplot_lib STATIC src/tjplot.c)
+file(GLOB TJPLOT_SOURCES "src/*.c")
+add_library(tjplot_lib STATIC ${TJPLOT_SOURCES})
+
 target_include_directories(tjplot_lib PUBLIC 
     include 
     third_party/stb

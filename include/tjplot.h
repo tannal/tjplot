@@ -19,6 +19,19 @@ typedef struct {
     void* info; // 内部存 stbtt_fontinfo
 } Font;
 
+typedef struct {
+    float x_min, x_max;
+    float y_min, y_max;
+    int screen_x, screen_y; // 绘图区起点
+    int screen_w, screen_h; // 绘图区宽高
+} Viewport;
+
+// 将数据点的 (x, y) 转换为像素坐标 (px, py)
+static inline void transform_point(Viewport* v, float x, float y, int* px, int* py) {
+    *px = v->screen_x + (int)((x - v->x_min) / (v->x_max - v->x_min) * v->screen_w);
+    *py = v->screen_y + v->screen_h - (int)((y - v->y_min) / (v->y_max - v->y_min) * v->screen_h);
+}
+
 // 画布生命周期
 Canvas* canvas_create(int w, int h);
 void canvas_free(Canvas* c);
@@ -38,9 +51,6 @@ void draw_text(Canvas* c, Font* f, float x, float y, const char* text, float siz
 // 坐标轴支持
 void draw_axis(Canvas* c, Font* f, const char* x_label, const char* y_label);
 
-// 高级图表 API
-void plot_histogram(Canvas* c, float* data, int count, Color color);
-void plot_radar_detailed(Canvas* c, float* data, int count, Color color);
-void plot_smooth_curve(Canvas* c, float* data, int count, Color color);
+
 
 #endif

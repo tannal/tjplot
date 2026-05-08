@@ -1,4 +1,5 @@
 #include "tjplot.h"
+#include "tjplot_charts.h"
 #include <stdio.h>
 
 int main() {
