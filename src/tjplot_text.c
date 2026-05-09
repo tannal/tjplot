@@ -21,7 +21,9 @@ Font* font_load(const char* path) {
     fclose(fp);
 
     f->info = malloc(sizeof(stbtt_fontinfo));
-    if (!stbtt_InitFont((stbtt_fontinfo*)f->info, f->ttf_buffer, 0)) {
+    int offset = stbtt_GetFontOffsetForIndex(f->ttf_buffer, 0);
+    if (!stbtt_InitFont((stbtt_fontinfo*)f->info, f->ttf_buffer, offset)) {
+        printf("Error: stbtt_InitFont failed with offset %d\n", offset);
         free(f->ttf_buffer);
         free(f->info);
         free(f);
@@ -117,7 +119,7 @@ int draw_char(Canvas* cv, stbtt_fontinfo* info, int x, int y, uint32_t codepoint
     
     // 修正点：使用传入的 codepoint 而不是 ch
     unsigned char* bitmap = stbtt_GetCodepointBitmap(info, 0, scale, codepoint, &width, &height, &xoff, &yoff);
-
+    // printf("Char: %u, Glyph Index: %d\n", codepoint, stbtt_FindGlyphIndex(info, codepoint));
     if (bitmap) {
         for (int j = 0; j < height; j++) {
             for (int i = 0; i < width; i++) {
@@ -139,4 +141,63 @@ int draw_char(Canvas* cv, stbtt_fontinfo* info, int x, int y, uint32_t codepoint
     int advance, lsb;
     stbtt_GetCodepointHMetrics(info, codepoint, &advance, &lsb);
     return (int)(advance * scale);
+}
+
+/**
+ * 带有回退机制的字符渲染函数
+ * @param cv         画布指针
+ * @param fonts      字体指针数组 (例如: {SimHei, CambriaMath})
+ * @param num_fonts  数组中的字体数量
+ * @param x, y       绘制坐标
+ * @param cp         Unicode 码点 (如 8711 代表 nabla)
+ * @param size       字号
+ * @param col        颜色
+ * @return           字符的推进宽度 (Advance Width)
+ */
+int draw_char_fallback(Canvas* cv, Font** fonts, int num_fonts, int x, int y, uint32_t cp, int size, Color col) {
+    for (int i = 0; i < num_fonts; i++) {
+        if (!fonts[i] || !fonts[i]->info) continue;
+        
+        stbtt_fontinfo* info = (stbtt_fontinfo*)fonts[i]->info;
+        
+        // 关键：检查当前字体是否包含该码点的字形
+        // 返回 0 表示该字体不支持此字符（即“方块”原因）
+        int glyph_idx = stbtt_FindGlyphIndex(info, cp);
+        
+        if (glyph_idx > 0) {
+            // 找到有效字形，执行渲染
+            float scale = stbtt_ScaleForPixelHeight(info, (float)size);
+            
+            int width, height, xoff, yoff;
+            unsigned char* bitmap = stbtt_GetCodepointBitmap(info, 0, scale, cp, &width, &height, &xoff, &yoff);
+            
+            if (bitmap) {
+                // 这里的渲染逻辑与你原有的 draw_char 一致
+                for (int row = 0; row < height; row++) {
+                    for (int col_idx = 0; col_idx < width; col_idx++) {
+                        int px = x + col_idx + xoff;
+                        int py = y + row + yoff;
+                        
+                        // 边界检查
+                        if (px >= 0 && px < cv->width && py >= 0 && py < cv->height) {
+                            float alpha = bitmap[row * width + col_idx] / 255.0f;
+                            // 混合像素 (如果你有通用的 put_pixel)
+                            put_pixel(cv, px, py, col, alpha);
+                        }
+                    }
+                }
+                stbtt_FreeBitmap(bitmap, NULL);
+            }
+            
+            // 返回该字符在当前字体下的水平推进值
+            int advance, lsb;
+            stbtt_GetCodepointHMetrics(info, cp, &advance, &lsb);
+            return (int)(advance * scale);
+        }
+    }
+
+    // --- Fallback 失败的情况 ---
+    // 如果所有字体都没有这个字符，画一个简单的占位矩形或返回默认宽度
+    printf("Warning: Glyph not found for codepoint %u in all %d fonts\n", cp, num_fonts);
+    return size / 2; 
 }

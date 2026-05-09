@@ -28,7 +28,7 @@ target_compile_options(tjplot_lib PRIVATE
     -gdwarf-4
 )
 
-add_definitions(-DFONT_PATH="${CMAKE_SOURCE_DIR}/assets/times.ttf")
+add_definitions(-DFONT_PATH="${CMAKE_SOURCE_DIR}/assets/CambriaMath.ttf")
 
 # 4. 链接数学库 (跨平台处理)
 if(NOT MSVC AND NOT WIN32)

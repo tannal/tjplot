@@ -3,39 +3,24 @@
 #include "tjplot_latex.h"
 
 #include <stdio.h>
-#include <stdlib.h>
 
 int main() {
-    // 1. 初始化画布
-    Canvas* cv = canvas_create(800, 400);
+    Canvas* cv = canvas_create(1200, 400);
     canvas_clear(cv, (Color){255, 255, 255, 255});
 
-    // 2. 加载字体 (假设使用 stbtt 初始化的 info)
-    // 提示：你之前在 C:\Users\tj\tjwork\projects\tjplot\assets 目录下有字体
-    stbtt_fontinfo info;
-    Font* font = font_load("assets/simhei.ttf");
-    stbtt_InitFont(&info, font->ttf_buffer, 0);
+    // 字体栈：先看 times，没有的字符去 cambria 找
+    Font* fonts[2];
+    fonts[0] = font_load("assets/times.ttf");
+    fonts[1] = font_load("assets/cambria.ttc"); // 这里的 font_load 内部应实现 TTC offset 处理
 
-    Color black = {30, 30, 30, 255};
-    Color blue = {0, 102, 204, 255};
+    Color blue = {0, 50, 150, 255};
 
-    // 3. 渲染 LaTeX 公式
-    // 示例 A: 勾股定理
-    draw_text_latex(cv, font, 100, 100, "Pythagorean: a^2 + b^2 = c^2", 24, black);
+    // 1. 测试复杂分数嵌套
+    draw_text_latex(cv, fonts, 2, 50, 100, "Nested: \\frac{1}{\\frac{x}{y}} + \\sqrt{a^2 + b^2}", 30, blue);
 
-    // 示例 B: 化学分子式
-    draw_text_latex(cv, font, 100, 180, "Water Molecule: H_2O", 24, blue);
+    // 2. 测试你之前的梯度公式 (确保 \nabla 不再是方块)
+    draw_text_latex(cv, fonts, 2, 50, 250, "Loss: J(\\theta) = \\frac{1}{m} \\sum \\nabla_{\\theta} L(y, \\hat{y})", 30, blue);
 
-    // 示例 C: 混合公式
-    draw_text_latex(cv, font, 100, 260, "公式: f(x) = \\alpha x^2 + \\beta_0", 32, black);
-
-    // 4. 保存结果
-    printf("Rendering LaTeX example to output_latex.png...\n");
     canvas_save(cv, "output_latex.png");
-
-    // 5. 清理
-    canvas_free(cv);
-    free(font);
-
     return 0;
 }
