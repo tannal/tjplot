@@ -1,5 +1,6 @@
 #include "tjplot_contour.h"
-#include "tjplot_charts.h"
+#include "tjplot_text.h"
+
 #include <math.h>
 #include <string.h>
 #include <stdio.h>

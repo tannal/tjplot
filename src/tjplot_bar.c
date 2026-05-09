@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "tjplot_charts.h"
+#include "tjplot_text.h"
 
 
 void plot_histogram(Canvas* c, Font* f, Viewport* v, float* data, int count, BarConfig config) {

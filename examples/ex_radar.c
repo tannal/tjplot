@@ -1,5 +1,6 @@
 #include "tjplot.h"
 #include "tjplot_charts.h"
+#include "tjplot_text.h"
 
 int main() {
     Canvas* cv = canvas_create(800, 800);

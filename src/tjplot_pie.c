@@ -1,6 +1,8 @@
 #include <math.h>
 
 #include "tjplot_pie.h"
+#include "tjplot_text.h"
+
 
 #define PI 3.1415926535f
 

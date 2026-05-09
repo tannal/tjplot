@@ -1,6 +1,8 @@
 #include "tjplot.h"
 #include "tjplot_bubble.h"
 #include "tjplot_axis.h"
+#include "tjplot_text.h"
+
 
 int main() {
     Canvas* cv = canvas_create(1000, 700);

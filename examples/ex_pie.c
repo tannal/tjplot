@@ -1,5 +1,7 @@
 #include "tjplot.h"
 #include "tjplot_pie.h"
+#include "tjplot_text.h"
+
 
 int main() {
     Canvas* cv = canvas_create(800, 800);

@@ -1,5 +1,6 @@
 #include "tjplot.h"
 #include "tjplot_axis.h"
+#include "tjplot_text.h"
 #include "tjplot_colormap.h"
 #include "tjplot_contour.h"
 #include "tjplot_heatmap.h"

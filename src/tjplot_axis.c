@@ -2,6 +2,8 @@
 #include <stdio.h>
 
 #include "tjplot.h"
+#include "tjplot_text.h"
+
 
 void draw_axis_with_ticks(Canvas* c, Font* f, Viewport* v, int ticks_count) {
     Color gray = {180, 180, 180, 255};

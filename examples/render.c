@@ -1,6 +1,8 @@
 #include "tjplot.h"
 #include "tjplot_charts.h"
 #include "tjplot_axis.h"
+#include "tjplot_text.h"
+
 #include <stdio.h>
 
 int main() {

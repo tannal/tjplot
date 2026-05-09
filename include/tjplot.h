@@ -52,11 +52,6 @@ void plot_line(Canvas* c, Viewport* v, float* data_x, float* data_y, int count, 
 
 void draw_rect_filled(Canvas* c, int x, int y, int w, int h, Color color);
 
-// 字体支持
-Font* font_load(const char* path);
-void font_free(Font* f);
-void draw_text(Canvas* c, Font* f, float x, float y, const char* text, float size, Color color);
-
 // 坐标轴支持
 void draw_axis(Canvas* c, Font* f, const char* x_label, const char* y_label);
 

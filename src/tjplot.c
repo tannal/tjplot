@@ -1,7 +1,7 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 
-
+#include "tjplot_text.h"
 
 #include "tjplot.h"
 #include <math.h>
@@ -225,3 +225,4 @@ void plot_line(Canvas* c, Viewport* v, float* data_x, float* data_y, int count, 
         // 如果需要加粗，可以在 y+1 或 x+1 的位置重画一次，或者实现带宽度的线段算法
     }
 }
+

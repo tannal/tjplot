@@ -2,6 +2,8 @@
 #include "tjplot_heatmap.h"
 #include "tjplot_colormap.h"
 #include "tjplot_axis.h"
+#include "tjplot_text.h"
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>

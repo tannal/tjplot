@@ -2,6 +2,8 @@
 
 #include "tjplot_axis.h"
 #include "tjplot_charts.h"
+#include "tjplot_text.h"
+
 
 int main() {
     Canvas* cv = canvas_create(1000, 800);

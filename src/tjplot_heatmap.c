@@ -1,5 +1,7 @@
 #include "tjplot_heatmap.h"
 #include "tjplot_colormap.h"
+#include "tjplot_text.h"
+
 #include <float.h>
 #include <math.h>
 #include <stdio.h>

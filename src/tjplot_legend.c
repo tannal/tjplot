@@ -1,4 +1,6 @@
 #include "tjplot_legend.h"
+#include "tjplot_text.h"
+
 #include <string.h>
 
 void draw_legend(Canvas* c, Font* f, LegendConfig* config) {

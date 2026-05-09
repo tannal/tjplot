@@ -3,9 +3,8 @@
 #include <stdio.h>
 
 #include "tjplot.h"
-
 #define STB_TRUETYPE_IMPLEMENTATION
-#include "stb_truetype.h"
+#include "tjplot_text.h"
 
 // --- 字体引擎实现 ---
 
@@ -105,4 +104,52 @@ void draw_text(Canvas* c, Font* f, float x, float y, const char* text, float siz
             x += advance * scale;
         }
     }
+}
+
+/**
+ * 绘制单个字符
+ * @param cv 画布指针
+ * @param info stbtt 字体信息
+ * @param x, y 起始坐标
+ * @param ch 字符
+ * @param size 字号
+ * @param col 颜色
+ * @return 字符的 Advance Width
+ */
+int draw_char(Canvas* cv, stbtt_fontinfo* info, int x, int y, char ch, int size, Color col) {
+    if (!cv || !info) return 0;
+
+    float scale = stbtt_ScaleForPixelHeight(info, (float)size);
+    int width, height, xoff, yoff;
+    
+    // 获取 8-bit 灰度位图
+    unsigned char* bitmap = stbtt_GetCodepointBitmap(info, 0, scale, ch, &width, &height, &xoff, &yoff);
+
+    if (bitmap) {
+        for (int j = 0; j < height; j++) {
+            for (int i = 0; i < width; i++) {
+                int px = x + i + xoff;
+                int py = y + j + yoff;
+
+                // 1. 边界检查
+                if (px < 0 || px >= cv->width || py < 0 || py >= cv->height) continue;
+
+                // 2. 获取当前像素的灰度值 (0-255)
+                unsigned char intensity = bitmap[j * width + i];
+                if (intensity == 0) continue;
+
+                // 3. 转换为 0.0-1.0 的 alpha 值
+                float alpha_val = intensity / 255.0f;
+
+                // 4. 调用你修复后的 put_pixel
+                // 这里假设你的 Color col 已经包含了目标 RGB
+                put_pixel(cv, px, py, col, alpha_val);
+            }
+        }
+        stbtt_FreeBitmap(bitmap, NULL);
+    }
+
+    int advance, lsb;
+    stbtt_GetCodepointHMetrics(info, ch, &advance, &lsb);
+    return (int)(advance * scale);
 }

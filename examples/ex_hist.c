@@ -1,7 +1,8 @@
 #include "tjplot.h"
 #include "tjplot_hist.h"
 #include "tjplot_axis.h"
-#include <time.h>
+#include "tjplot_text.h"
+
 #include <stdlib.h>
 
 int main() {
