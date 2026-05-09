@@ -107,23 +107,16 @@ void draw_text(Canvas* c, Font* f, float x, float y, const char* text, float siz
 }
 
 /**
- * 绘制单个字符
- * @param cv 画布指针
- * @param info stbtt 字体信息
- * @param x, y 起始坐标
- * @param ch 字符
- * @param size 字号
- * @param col 颜色
- * @return 字符的 Advance Width
+ * 核心：绘制单个字符（支持 Unicode 码点）
  */
-int draw_char(Canvas* cv, stbtt_fontinfo* info, int x, int y, char ch, int size, Color col) {
+int draw_char(Canvas* cv, stbtt_fontinfo* info, int x, int y, uint32_t codepoint, int size, Color col) {
     if (!cv || !info) return 0;
 
     float scale = stbtt_ScaleForPixelHeight(info, (float)size);
     int width, height, xoff, yoff;
     
-    // 获取 8-bit 灰度位图
-    unsigned char* bitmap = stbtt_GetCodepointBitmap(info, 0, scale, ch, &width, &height, &xoff, &yoff);
+    // 修正点：使用传入的 codepoint 而不是 ch
+    unsigned char* bitmap = stbtt_GetCodepointBitmap(info, 0, scale, codepoint, &width, &height, &xoff, &yoff);
 
     if (bitmap) {
         for (int j = 0; j < height; j++) {
@@ -131,18 +124,12 @@ int draw_char(Canvas* cv, stbtt_fontinfo* info, int x, int y, char ch, int size,
                 int px = x + i + xoff;
                 int py = y + j + yoff;
 
-                // 1. 边界检查
                 if (px < 0 || px >= cv->width || py < 0 || py >= cv->height) continue;
 
-                // 2. 获取当前像素的灰度值 (0-255)
                 unsigned char intensity = bitmap[j * width + i];
                 if (intensity == 0) continue;
 
-                // 3. 转换为 0.0-1.0 的 alpha 值
                 float alpha_val = intensity / 255.0f;
-
-                // 4. 调用你修复后的 put_pixel
-                // 这里假设你的 Color col 已经包含了目标 RGB
                 put_pixel(cv, px, py, col, alpha_val);
             }
         }
@@ -150,6 +137,6 @@ int draw_char(Canvas* cv, stbtt_fontinfo* info, int x, int y, char ch, int size,
     }
 
     int advance, lsb;
-    stbtt_GetCodepointHMetrics(info, ch, &advance, &lsb);
+    stbtt_GetCodepointHMetrics(info, codepoint, &advance, &lsb);
     return (int)(advance * scale);
 }

@@ -21,7 +21,14 @@ target_include_directories(tjplot_lib PUBLIC
     third_party/stb
 )
 
-add_definitions(-DFONT_PATH="${CMAKE_SOURCE_DIR}/assets/simhei.ttf")
+target_compile_options(tjplot_lib PRIVATE 
+    -g 
+    -Xclang -gcodeview        # 明确告诉编译器后端生成 Windows PDB 符号
+    -fno-omit-frame-pointer   # 必须保留，方便 samply 回溯
+    -gdwarf-4
+)
+
+add_definitions(-DFONT_PATH="${CMAKE_SOURCE_DIR}/assets/times.ttf")
 
 # 4. 链接数学库 (跨平台处理)
 if(NOT MSVC AND NOT WIN32)
@@ -38,6 +45,12 @@ foreach(SOURCE_FILE ${EXAMPLE_SOURCES})
     # 为每个 .c 文件创建一个独立的可执行文件
     add_executable(${EXAMPLE_NAME} ${SOURCE_FILE})
     
+    target_compile_options(${EXAMPLE_NAME} PRIVATE 
+        -g 
+        -Xclang -gcodeview        # 明确告诉编译器后端生成 Windows PDB 符号
+        -fno-omit-frame-pointer   # 必须保留，方便 samply 回溯
+        -gdwarf-4
+    )
     # 链接核心库
     target_link_libraries(${EXAMPLE_NAME} PRIVATE tjplot_lib)
     

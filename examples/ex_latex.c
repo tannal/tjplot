@@ -21,13 +21,13 @@ int main() {
 
     // 3. 渲染 LaTeX 公式
     // 示例 A: 勾股定理
-    draw_text_latex(cv, &info, 100, 100, "Pythagorean: a^2 + b^2 = c^2", 24, black);
+    draw_text_latex(cv, font, 100, 100, "Pythagorean: a^2 + b^2 = c^2", 24, black);
 
     // 示例 B: 化学分子式
-    draw_text_latex(cv, &info, 100, 180, "Water Molecule: H_2O", 24, blue);
+    draw_text_latex(cv, font, 100, 180, "Water Molecule: H_2O", 24, blue);
 
     // 示例 C: 混合公式
-    draw_text_latex(cv, &info, 100, 260, "Formula: f(x) = \alpha x^2 + \beta_0", 32, black);
+    draw_text_latex(cv, font, 100, 260, "公式: f(x) = \\alpha x^2 + \\beta_0", 32, black);
 
     // 4. 保存结果
     printf("Rendering LaTeX example to output_latex.png...\n");

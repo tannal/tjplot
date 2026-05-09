@@ -10,6 +10,6 @@
 Font* font_load(const char* path);
 void font_free(Font* f);
 void draw_text(Canvas* c, Font* f, float x, float y, const char* text, float size, Color color);
-int draw_char(Canvas* cv, stbtt_fontinfo* info, int x, int y, char ch, int size, Color col);
+int draw_char(Canvas* cv, stbtt_fontinfo* info, int x, int y, unsigned int codepoint, int size, Color col);
 
 #endif
